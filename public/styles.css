@@ -2872,3 +2872,388 @@ textarea:focus {
     padding: 26px 24px 60px;
   }
 }
+
+/* =========================================================
+   Mercury 暗夜静谧版登录页（独立命名空间，不影响登录后系统样式）
+========================================================= */
+body.mercury-auth-active {
+  background: #171721;
+  color: #ededf3;
+  overflow: hidden;
+}
+
+.mercury-auth-root {
+  --ma-onyx: #171721;
+  --ma-graphite: #1e1e2a;
+  --ma-obsidian: #272735;
+  --ma-slate: #70707d;
+  --ma-mist: #e2e3ed;
+  --ma-ash: #c3c3cc;
+  --ma-ivory: #ededf3;
+  --ma-cobalt: #5266eb;
+  --ma-cobalt-hover: #6274f2;
+  --ma-white: #ffffff;
+  --ma-ease: cubic-bezier(0.19, 1, 0.22, 1);
+
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--ma-onyx);
+  color: var(--ma-ivory);
+  font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.mercury-auth-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: var(--ma-onyx);
+}
+
+.mercury-auth-photo {
+  position: absolute;
+  inset: -2.5%;
+  width: 105%;
+  height: 105%;
+  object-fit: cover;
+  object-position: center 44%;
+  transform: translate3d(var(--ma-px, 0px), var(--ma-py, 0px), 0) scale(1.01);
+  transition: transform 0.65s var(--ma-ease), filter 0.75s var(--ma-ease);
+  animation: mercuryAlpineBreath 34s ease-in-out infinite alternate;
+  will-change: transform;
+  user-select: none;
+  pointer-events: none;
+}
+
+.mercury-auth-root.is-modal-open .mercury-auth-photo {
+  filter: brightness(0.76) saturate(0.92);
+}
+
+@keyframes mercuryAlpineBreath {
+  0% {
+    scale: 1;
+  }
+  100% {
+    scale: 1.035;
+  }
+}
+
+.mercury-auth-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(23, 23, 33, 0.08) 0%,
+      rgba(23, 23, 33, 0) 32%,
+      rgba(23, 23, 33, 0.06) 64%,
+      rgba(23, 23, 33, 0.76) 100%
+    ),
+    radial-gradient(
+      ellipse 120% 90% at 50% 42%,
+      rgba(23, 23, 33, 0) 56%,
+      rgba(23, 23, 33, 0.42) 100%
+    );
+}
+
+.mercury-auth-entry-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px 24px clamp(46px, 10.5vh, 102px);
+}
+
+.mercury-auth-ghost-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0 42px;
+  border-radius: 40px;
+  border: 1px solid rgba(237, 237, 243, 0.78);
+  background: rgba(23, 23, 33, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ma-ivory);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  cursor: pointer;
+  transition:
+    border-color 0.5s var(--ma-ease),
+    background-color 0.5s var(--ma-ease),
+    letter-spacing 0.55s var(--ma-ease),
+    text-indent 0.55s var(--ma-ease),
+    opacity 0.5s var(--ma-ease),
+    transform 0.65s var(--ma-ease);
+}
+
+.mercury-auth-ghost-btn:hover {
+  border-color: var(--ma-ivory);
+  background: rgba(39, 39, 53, 0.54);
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+}
+
+.mercury-auth-ghost-btn:active {
+  transform: scale(0.98);
+}
+
+.mercury-auth-ghost-btn:focus-visible {
+  outline: 1px solid var(--ma-mist);
+  outline-offset: 4px;
+}
+
+.mercury-auth-root.is-modal-open .mercury-auth-ghost-btn {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  pointer-events: none;
+}
+
+.mercury-auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(23, 23, 33, 0.44);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s var(--ma-ease);
+}
+
+.mercury-auth-root.is-modal-open .mercury-auth-modal-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mercury-auth-card {
+  position: relative;
+  width: min(388px, 100%);
+  padding: 32px;
+  border-radius: 12px;
+  background-color: var(--ma-graphite);
+  border: 1px solid rgba(226, 227, 237, 0.08);
+  box-shadow: none;
+  transform: translateY(18px) scale(0.985);
+  opacity: 0;
+  transition:
+    transform 0.65s var(--ma-ease),
+    opacity 0.55s var(--ma-ease);
+}
+
+.mercury-auth-root.is-modal-open .mercury-auth-card {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.mercury-auth-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.mercury-auth-card-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 480;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--ma-ivory);
+}
+
+.mercury-auth-card-subtitle {
+  margin: -14px 0 22px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ma-ash);
+}
+
+.mercury-auth-close-btn {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 40px;
+  background: transparent;
+  color: var(--ma-ash);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.mercury-auth-close-btn:hover {
+  background-color: var(--ma-obsidian);
+  color: var(--ma-ivory);
+}
+
+.mercury-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mercury-auth-error:empty {
+  display: none;
+}
+
+.mercury-auth-error .error {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background-color: var(--ma-obsidian);
+  border: 1px solid var(--ma-slate);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ma-ivory);
+  font-weight: 400;
+}
+
+.mercury-auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.mercury-auth-label {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--ma-ash);
+  padding-left: 4px;
+}
+
+.mercury-auth-input-wrap {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 32px;
+  background-color: var(--ma-obsidian);
+  border: 1px solid rgba(112, 112, 125, 0.42);
+  transition: border-color 0.35s ease, background-color 0.35s ease;
+}
+
+.mercury-auth-input-wrap:focus-within {
+  border-color: var(--ma-mist);
+}
+
+.mercury-auth-input {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ma-ivory);
+  outline: none;
+  caret-color: var(--ma-ivory);
+  box-shadow: none;
+}
+
+.mercury-auth-input::placeholder {
+  color: rgba(195, 195, 204, 0.48);
+}
+
+.mercury-auth-input:-webkit-autofill,
+.mercury-auth-input:-webkit-autofill:hover,
+.mercury-auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ededf3;
+  -webkit-box-shadow: 0 0 0 1000px #272735 inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.mercury-auth-pwd-toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 4px 0 4px 12px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ma-ash);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.mercury-auth-pwd-toggle:hover {
+  color: var(--ma-ivory);
+}
+
+.mercury-auth-submit {
+  appearance: none;
+  width: 100%;
+  height: 46px;
+  margin-top: 4px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 32px;
+  background-color: var(--ma-cobalt);
+  color: var(--ma-white);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-indent: 0.06em;
+  cursor: pointer;
+  box-shadow: none;
+  transition:
+    background-color 0.3s ease,
+    transform 0.35s var(--ma-ease),
+    opacity 0.25s ease;
+}
+
+.mercury-auth-submit:hover:not(:disabled) {
+  background-color: var(--ma-cobalt-hover);
+}
+
+.mercury-auth-submit:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.mercury-auth-submit:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .mercury-auth-card {
+    padding: 28px 22px;
+  }
+
+  .mercury-auth-entry-stage {
+    padding-bottom: max(48px, 12vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mercury-auth-photo {
+    animation: none !important;
+    transform: none !important;
+  }
+}

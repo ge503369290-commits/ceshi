@@ -19,6 +19,10 @@ function contentTypeForPath(path) {
   if (path.endsWith(".html")) return "text/html; charset=utf-8";
   if (path.endsWith(".css")) return "text/css; charset=utf-8";
   if (path.endsWith(".js")) return "text/javascript; charset=utf-8";
+  if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
+  if (path.endsWith(".png")) return "image/png";
+  if (path.endsWith(".webp")) return "image/webp";
+  if (path.endsWith(".svg")) return "image/svg+xml";
   return "application/octet-stream";
 }
 
@@ -51,6 +55,21 @@ async function serveAsset(request, env) {
     });
   }
 
+  if (env.ASSETS) {
+    const response = await env.ASSETS.fetch(request);
+    if (response.status !== 404) {
+      return withHeaders(response, url.pathname.endsWith(".html") || url.pathname === "/" ? HTML_HEADERS : STATIC_CACHE_HEADERS);
+    }
+
+    if (!url.pathname.includes(".")) {
+      const indexUrl = new URL("/index.html", request.url);
+      const indexResponse = await env.ASSETS.fetch(new Request(indexUrl, request));
+      if (indexResponse.status !== 404) {
+        return withHeaders(indexResponse, HTML_HEADERS);
+      }
+    }
+  }
+
   const remoteUrl = REMOTE_ASSET_URLS[path] || (!path.includes(".") ? REMOTE_ASSET_URLS["/index.html"] : null);
   if (remoteUrl) {
     const remoteResponse = await fetch(remoteUrl, {
@@ -64,22 +83,7 @@ async function serveAsset(request, env) {
     }
   }
 
-  if (!env.ASSETS) {
-    return new Response("Not found", { status: 404 });
-  }
-
-  const response = await env.ASSETS.fetch(request);
-  if (response.status !== 404) {
-    return withHeaders(response, url.pathname.endsWith(".html") || url.pathname === "/" ? HTML_HEADERS : STATIC_CACHE_HEADERS);
-  }
-
-  if (!url.pathname.includes(".")) {
-    const indexUrl = new URL("/index.html", request.url);
-    const indexResponse = await env.ASSETS.fetch(new Request(indexUrl, request));
-    return withHeaders(indexResponse, HTML_HEADERS);
-  }
-
-  return response;
+  return new Response("Not found", { status: 404 });
 }
 
 export default {

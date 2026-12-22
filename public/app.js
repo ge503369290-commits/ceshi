@@ -1069,28 +1069,98 @@ async function boot() {
   renderShell();
 }
 
+let activeAuthCleanup = null;
+
+function cleanupAuthExperience() {
+  if (typeof activeAuthCleanup === "function") {
+    activeAuthCleanup();
+    activeAuthCleanup = null;
+  }
+  document.body.classList.remove("mercury-auth-active");
+}
+
+function bindMercuryParallax(photo) {
+  if (!photo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return () => {};
+  }
+  const handlePointerMove = (event) => {
+    if (window.innerWidth <= 0 || window.innerHeight <= 0) return;
+    const nx = event.clientX / window.innerWidth - 0.5;
+    const ny = event.clientY / window.innerHeight - 0.5;
+    photo.style.setProperty("--ma-px", `${(-nx * 10).toFixed(2)}px`);
+    photo.style.setProperty("--ma-py", `${(-ny * 8).toFixed(2)}px`);
+  };
+  window.addEventListener("pointermove", handlePointerMove, { passive: true });
+  return () => window.removeEventListener("pointermove", handlePointerMove);
+}
+
 function renderSetup() {
+  cleanupAuthExperience();
+  document.body.classList.add("mercury-auth-active");
   app.innerHTML = `
-    <section class="login-page">
-      <form class="login-card" id="setupForm">
-        <h1>初始化内部培训知识库</h1>
-        <p class="muted">这是首次生产部署，请创建管理员密码。完成后初始化入口会自动关闭。</p>
-        <div data-error></div>
-        <label class="field"><span>管理员名称</span><input name="displayName" value="系统管理员" required /></label>
-        <label class="field"><span>管理员密码（至少 12 位）</span><input name="password" type="password" minlength="12" autocomplete="new-password" required /></label>
-        <label class="field"><span>确认密码</span><input name="confirmPassword" type="password" minlength="12" autocomplete="new-password" required /></label>
-        <button class="btn" type="submit">完成初始化</button>
-      </form>
+    <section class="mercury-auth-root is-modal-open">
+      <div class="mercury-auth-backdrop" aria-hidden="true">
+        <img class="mercury-auth-photo" id="mercuryAuthPhoto" src="/assets/alpine-light-bg.jpg" alt="" />
+        <div class="mercury-auth-scrim"></div>
+      </div>
+      <div class="mercury-auth-modal-backdrop" aria-hidden="false">
+        <section class="mercury-auth-card" role="dialog" aria-modal="true" aria-labelledby="setupCardTitle">
+          <div class="mercury-auth-card-header">
+            <h1 class="mercury-auth-card-title" id="setupCardTitle">初始化管理员</h1>
+          </div>
+          <p class="mercury-auth-card-subtitle">这是首次生产部署，请创建管理员密码。完成后初始化入口会自动关闭。</p>
+          <form class="mercury-auth-form" id="setupForm">
+            <div class="mercury-auth-error" data-error role="alert"></div>
+            <label class="mercury-auth-field">
+              <span class="mercury-auth-label">管理员名称</span>
+              <span class="mercury-auth-input-wrap">
+                <input class="mercury-auth-input" name="displayName" value="系统管理员" required />
+              </span>
+            </label>
+            <label class="mercury-auth-field">
+              <span class="mercury-auth-label">管理员密码（至少 12 位）</span>
+              <span class="mercury-auth-input-wrap">
+                <input class="mercury-auth-input" id="setupPasswordInput" name="password" type="password" minlength="12" autocomplete="new-password" placeholder="请输入至少 12 位密码" required />
+                <button type="button" class="mercury-auth-pwd-toggle" data-toggle-pwd="setupPasswordInput">显示</button>
+              </span>
+            </label>
+            <label class="mercury-auth-field">
+              <span class="mercury-auth-label">确认密码</span>
+              <span class="mercury-auth-input-wrap">
+                <input class="mercury-auth-input" name="confirmPassword" type="password" minlength="12" autocomplete="new-password" placeholder="请再次输入密码" required />
+              </span>
+            </label>
+            <button class="mercury-auth-submit" type="submit">完成初始化</button>
+          </form>
+        </section>
+      </div>
     </section>
   `;
+  const stopParallax = bindMercuryParallax(document.querySelector("#mercuryAuthPhoto"));
+  activeAuthCleanup = () => stopParallax();
+
+  document.querySelectorAll("[data-toggle-pwd]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.togglePwd);
+      if (!target) return;
+      const hidden = target.type === "password";
+      target.type = hidden ? "text" : "password";
+      btn.textContent = hidden ? "隐藏" : "显示";
+    });
+  });
+
   document.querySelector("#setupForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     setError("");
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (button.disabled) return;
     const form = new FormData(event.currentTarget);
     if (form.get("password") !== form.get("confirmPassword")) {
       setError("两次输入的密码不一致");
       return;
     }
+    button.disabled = true;
+    button.textContent = "初始化中…";
     try {
       await api("/api/setup", {
         method: "POST",
@@ -1100,23 +1170,109 @@ function renderSetup() {
       renderShell();
     } catch (error) {
       setError(error.message);
+      button.disabled = false;
+      button.textContent = "完成初始化";
     }
   });
 }
 
 function renderLogin() {
+  cleanupAuthExperience();
+  document.body.classList.add("mercury-auth-active");
   app.innerHTML = `
-    <section class="login-page">
-      <form class="login-card" id="loginForm">
-        <h1>内部培训知识库</h1>
-        <p class="muted">请输入管理员创建的账号密码。</p>
-        <div data-error></div>
-        <label class="field"><span>账号</span><input name="username" autocomplete="username" required /></label>
-        <label class="field"><span>密码</span><input name="password" type="password" autocomplete="current-password" required /></label>
-        <button class="btn" type="submit">登录</button>
-      </form>
+    <section class="mercury-auth-root" id="mercuryAuthRoot">
+      <div class="mercury-auth-backdrop" aria-hidden="true">
+        <img class="mercury-auth-photo" id="mercuryAuthPhoto" src="/assets/alpine-light-bg.jpg" alt="" />
+        <div class="mercury-auth-scrim"></div>
+      </div>
+
+      <div class="mercury-auth-entry-stage">
+        <button type="button" class="mercury-auth-ghost-btn" id="openLoginModalBtn">登录</button>
+      </div>
+
+      <div class="mercury-auth-modal-backdrop" id="loginModalBackdrop" aria-hidden="true">
+        <section class="mercury-auth-card" role="dialog" aria-modal="true" aria-labelledby="loginCardTitle">
+          <div class="mercury-auth-card-header">
+            <h1 class="mercury-auth-card-title" id="loginCardTitle">登录</h1>
+            <button type="button" class="mercury-auth-close-btn" id="closeLoginModalBtn" aria-label="关闭">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <line x1="1.5" y1="1.5" x2="12.5" y2="12.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                <line x1="12.5" y1="1.5" x2="1.5" y2="12.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+
+          <form class="mercury-auth-form" id="loginForm">
+            <div class="mercury-auth-error" data-error role="alert"></div>
+
+            <label class="mercury-auth-field">
+              <span class="mercury-auth-label">账号</span>
+              <span class="mercury-auth-input-wrap">
+                <input class="mercury-auth-input" id="loginUsernameInput" name="username" type="text" autocomplete="username" placeholder="请输入账号" required />
+              </span>
+            </label>
+
+            <label class="mercury-auth-field">
+              <span class="mercury-auth-label">密码</span>
+              <span class="mercury-auth-input-wrap">
+                <input class="mercury-auth-input" id="loginPasswordInput" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required />
+                <button type="button" class="mercury-auth-pwd-toggle" id="loginPwdToggle">显示</button>
+              </span>
+            </label>
+
+            <button class="mercury-auth-submit" type="submit">登录</button>
+          </form>
+        </section>
+      </div>
     </section>
   `;
+
+  const root = document.querySelector("#mercuryAuthRoot");
+  const openBtn = document.querySelector("#openLoginModalBtn");
+  const closeBtn = document.querySelector("#closeLoginModalBtn");
+  const modalBackdrop = document.querySelector("#loginModalBackdrop");
+  const usernameInput = document.querySelector("#loginUsernameInput");
+  const passwordInput = document.querySelector("#loginPasswordInput");
+  const pwdToggle = document.querySelector("#loginPwdToggle");
+
+  const openModal = () => {
+    setError("");
+    root.classList.add("is-modal-open");
+    modalBackdrop.setAttribute("aria-hidden", "false");
+    window.setTimeout(() => usernameInput?.focus(), 180);
+  };
+
+  const closeModal = () => {
+    root.classList.remove("is-modal-open");
+    modalBackdrop.setAttribute("aria-hidden", "true");
+    setError("");
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape" && root.classList.contains("is-modal-open")) {
+      closeModal();
+    }
+  };
+
+  const stopParallax = bindMercuryParallax(document.querySelector("#mercuryAuthPhoto"));
+  window.addEventListener("keydown", handleKeyDown);
+  activeAuthCleanup = () => {
+    stopParallax();
+    window.removeEventListener("keydown", handleKeyDown);
+  };
+
+  openBtn.addEventListener("click", openModal);
+  closeBtn.addEventListener("click", closeModal);
+  modalBackdrop.addEventListener("click", (event) => {
+    if (event.target === modalBackdrop) closeModal();
+  });
+
+  pwdToggle.addEventListener("click", () => {
+    const hidden = passwordInput.type === "password";
+    passwordInput.type = hidden ? "text" : "password";
+    pwdToggle.textContent = hidden ? "隐藏" : "显示";
+  });
+
   document.querySelector("#loginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = event.currentTarget.querySelector('button[type="submit"]');
@@ -1141,6 +1297,7 @@ function renderLogin() {
 }
 
 function renderShell() {
+  cleanupAuthExperience();
   const editorMode = state.view === "adminEditor";
   const fullWidthMode = editorMode || ["leadGenerator", "merchantData", "compressor"].includes(state.view);
   app.innerHTML = `
