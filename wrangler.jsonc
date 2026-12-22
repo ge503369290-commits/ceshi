@@ -27,10 +27,15 @@
   "vars": {
     "ENVIRONMENT": "production"
   },
+  "workers_dev": true,
   "routes": [
     {
       "pattern": "caz007.indevs.in/*",
       "zone_name": "caz007.indevs.in"
+    },
+    {
+      "pattern": "origin-px.caz007.indevs.in",
+      "custom_domain": true
     }
   ],
   "observability": {

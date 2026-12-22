@@ -12,6 +12,19 @@
     ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
   const dateText = (value) => value ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "-";
   const clean = (value) => String(value ?? "").replace(/^\uFEFF/, "").trim();
+  let xlsxPromise;
+  function loadXlsx() {
+    if (window.XLSX) return Promise.resolve();
+    if (!xlsxPromise) xlsxPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "vendor/xlsx.full.min.js";
+      const failed = () => { xlsxPromise = null; script.remove(); reject(new Error("表格组件加载失败，请重试")); };
+      script.onload = () => window.XLSX ? resolve() : failed();
+      script.onerror = failed;
+      document.head.append(script);
+    });
+    return xlsxPromise;
+  }
   const normalizePhone = (value) => {
     let digits = clean(value).replace(/\D/g, "");
     if (digits.startsWith("0086") && digits.length > 11) digits = digits.slice(4);
@@ -46,7 +59,10 @@
     return { province, city: match?.[1] || "" };
   }
 
-  function majorityLocation(records) {
+  function majorityLocation(fileName, records, industries = []) {
+    if (window.MerchantRegionMatcher?.detectFileLocation) {
+      return window.MerchantRegionMatcher.detectFileLocation(fileName, records, industries);
+    }
     const counts = new Map();
     for (const row of records) {
       const { province, city } = detectLocation(row.address);
@@ -55,13 +71,30 @@
       counts.set(key, (counts.get(key) || 0) + 1);
     }
     const top = [...counts].sort((a, b) => b[1] - a[1])[0];
-    if (!top) return { province: "", city: "", matchedRows: 0 };
+    if (!top) return { province: "", city: "", matchedRows: 0, locationSource: "" };
     const [province, city] = JSON.parse(top[0]);
-    return { province, city, matchedRows: top[1] };
+    return { province, city, matchedRows: top[1], locationSource: "records" };
+  }
+
+  function locationHintText(item) {
+    if (item.locationSource === "filename") {
+      return item.matchedRows ? `文件名识别省市 · 内容印证 ${item.matchedRows} 条` : "文件名识别省市";
+    }
+    if (item.locationSource === "filename+records") {
+      return `文件名+内容识别省市（${item.matchedRows} 条）`;
+    }
+    if (item.locationSource === "records") {
+      return `内容识别省市（${item.matchedRows} 条）`;
+    }
+    if (item.locationSource === "filename-province") {
+      return "文件名仅识别省份，请补填城市";
+    }
+    return "未识别省市，请手动填写";
   }
 
   async function parseFile(file) {
     if (!/\.(xlsx|xls|csv)$/i.test(file.name)) throw new Error("仅支持 .xlsx、.xls 和 .csv 文件");
+    await loadXlsx();
     let workbook;
     const bytes = await file.arrayBuffer();
     if (/\.csv$/i.test(file.name)) {
@@ -93,7 +126,7 @@
       records.push({ name, phone, address });
     }
     if (records.length > 900) throw new Error("免费版为保证导入原子性，单个文件最多导入 900 条有效数据");
-    return { fileName: file.name, records, invalidRows, ...majorityLocation(records), industryId: "" };
+    return { fileName: file.name, records, invalidRows, ...majorityLocation(file.name, records, state.industries), industryId: "" };
   }
 
   function options(items, selected = "", placeholder = "请选择") {
@@ -162,7 +195,7 @@
   function stageHtml() {
     if (!state.staged.length) return "";
     return `<h3 class="stage-title">待导入文件</h3><div class="staged">${state.staged.map((item, index) =>
-      `<div class="stage-row"><div class="stage-file"><strong title="${esc(item.fileName)}">${esc(item.fileName)}</strong><small>有效 ${item.records.length} 条 · 无效 ${item.invalidRows} 条 · 地址匹配 ${item.matchedRows} 条</small></div>
+      `<div class="stage-row"><div class="stage-file"><strong title="${esc(item.fileName)}">${esc(item.fileName)}</strong><small>有效 ${item.records.length} 条 · 无效 ${item.invalidRows} 条 · ${esc(locationHintText(item))}</small></div>
         <label class="field"><span>省份</span><input data-stage="province" data-index="${index}" value="${esc(item.province)}" /></label>
         <label class="field"><span>城市</span><input data-stage="city" data-index="${index}" value="${esc(item.city)}" /></label>
         <label class="field"><span>行业</span><select data-stage="industryId" data-index="${index}">${options(state.industries.map((entry) => ({ value:entry.id,label:entry.name })),item.industryId,"选择行业")}</select></label></div>`).join("")}</div>
@@ -212,6 +245,7 @@
     state.busy = true; render();
     let exportedCount = 0;
     try {
+      await loadXlsx();
       const result = await api("/api/merchant/export", { method: "POST", body: JSON.stringify({ filters }) });
       const sheet = XLSX.utils.json_to_sheet(result.rows, { header: ["店名","电话","地址"] });
       sheet["!cols"] = [{ wch: 28 },{ wch: 18 },{ wch: 58 }];
@@ -299,7 +333,18 @@
       render();
     }
     if (event.target.matches("[data-stage]")) {
-      state.staged[Number(event.target.dataset.index)][event.target.dataset.stage] = event.target.value;
+      const idx = Number(event.target.dataset.index);
+      const field = event.target.dataset.stage;
+      const item = state.staged[idx];
+      item[field] = event.target.value;
+      if (field === "city" && !item.province.trim() && window.MerchantRegionMatcher?.resolveProvinceByCity) {
+        const resolved = window.MerchantRegionMatcher.resolveProvinceByCity(item.city);
+        if (resolved) {
+          item.province = resolved.province;
+          item.city = resolved.city;
+          render();
+        }
+      }
     }
     if (event.target.id === "bulkIndustry") {
       root.querySelector('[data-action="bulk-industry"]').disabled = !event.target.value;
@@ -320,7 +365,11 @@
       state.staged = parsed;
       render();
       if (failures.length) toast(failures.join("；"), true);
-      else if (parsed.length) toast(`已从文件名识别 ${parsed.filter((item) => item.industryId).length} 个文件的行业`);
+      else if (parsed.length) {
+        const locationMatched = parsed.filter((item) => item.province && item.city).length;
+        const industryMatched = parsed.filter((item) => item.industryId).length;
+        toast(`已自动识别 ${locationMatched}/${parsed.length} 个文件的省市、${industryMatched}/${parsed.length} 个文件的行业`);
+      }
     }
   });
 
@@ -360,6 +409,9 @@
       if (!user) throw new Error("请先登录知识库");
       state.user = user;
       await refresh();
+      const warmXlsx = () => { loadXlsx().catch(() => {}); };
+      if (window.requestIdleCallback) requestIdleCallback(warmXlsx);
+      else setTimeout(warmXlsx, 0);
     } catch (error) { root.innerHTML = `<main class="loading">${esc(error.message)}</main>`; }
   })();
 })();

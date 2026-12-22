@@ -347,8 +347,8 @@ export async function handleMerchantRequest(env, { path, method, body = {}, user
 
   if (path === "/api/merchant/overview" && method === "GET") {
     const [totals, breakdown] = await db.batch([
-      db.prepare("SELECT (SELECT COUNT(*) FROM merchants) AS total_records, (SELECT COUNT(*) FROM imports) AS total_imports, (SELECT COUNT(*) FROM industries) AS total_industries, (SELECT COUNT(*) FROM (SELECT province, city FROM merchants GROUP BY province, city)) AS total_cities"),
-      db.prepare("SELECT m.province, m.city, m.industry_id, i.name AS industry_name, COUNT(*) AS record_count FROM merchants m JOIN industries i ON i.id = m.industry_id GROUP BY m.province, m.city, m.industry_id, i.name ORDER BY m.province, m.city, i.name")
+      db.prepare("SELECT (SELECT COALESCE(SUM(imported_rows), 0) FROM imports) AS total_records, (SELECT COUNT(*) FROM imports) AS total_imports, (SELECT COUNT(*) FROM industries) AS total_industries, (SELECT COUNT(*) FROM (SELECT province, city FROM imports WHERE imported_rows > 0 GROUP BY province, city)) AS total_cities"),
+      db.prepare("SELECT im.province, im.city, im.industry_id, i.name AS industry_name, SUM(im.imported_rows) AS record_count FROM imports im JOIN industries i ON i.id = im.industry_id WHERE im.imported_rows > 0 GROUP BY im.province, im.city, im.industry_id, i.name ORDER BY im.province, im.city, i.name")
     ]);
     const counts = totals.results?.[0] || {};
     return result({
@@ -366,7 +366,7 @@ export async function handleMerchantRequest(env, { path, method, body = {}, user
   if (path === "/api/merchant/industries" && method === "GET") {
     adminOnly(user);
     const { results = [] } = await db.prepare(
-      "SELECT i.id, i.name, i.created_at, COUNT(m.id) AS record_count FROM industries i LEFT JOIN merchants m ON m.industry_id = i.id GROUP BY i.id ORDER BY i.name"
+      "SELECT i.id, i.name, i.created_at, COALESCE(SUM(im.imported_rows), 0) AS record_count FROM industries i LEFT JOIN imports im ON im.industry_id = i.id GROUP BY i.id ORDER BY i.name"
     ).all();
     return result({ industries: results.map(normalizeIndustry) });
   }
@@ -443,8 +443,8 @@ export async function handleMerchantRequest(env, { path, method, body = {}, user
 
   if (path === "/api/merchant/options" && method === "GET") {
     const [locations, industries] = await db.batch([
-      db.prepare("SELECT province, city FROM merchants GROUP BY province, city ORDER BY province, city"),
-      db.prepare("SELECT i.id, i.name, i.created_at, COUNT(m.id) AS record_count FROM industries i JOIN merchants m ON m.industry_id = i.id GROUP BY i.id ORDER BY i.name")
+      db.prepare("SELECT province, city FROM imports WHERE imported_rows > 0 GROUP BY province, city ORDER BY province, city"),
+      db.prepare("SELECT i.id, i.name, i.created_at, SUM(im.imported_rows) AS record_count FROM industries i JOIN imports im ON im.industry_id = i.id WHERE im.imported_rows > 0 GROUP BY i.id ORDER BY i.name")
     ]);
     return result({
       locations: (locations.results || []).map((row) => ({ province: row.province, city: row.city })),
