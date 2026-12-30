@@ -1587,7 +1587,7 @@ function renderLeadGenerator(target) {
     <section class="lead-generator-page" aria-label="线索数据生成工具">
       <iframe
         class="lead-generator-frame"
-        src="/lead-generator/index.html"
+        src="/lead-generator/index.html?v=preview-20261230"
         title="电话线索数据生成软件"
       ></iframe>
     </section>

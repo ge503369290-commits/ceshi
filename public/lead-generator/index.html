@@ -4,137 +4,703 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ffffff" />
-  <title>基木鱼开店 · 电话线索数据生成器</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>基木鱼开店-电话线索</title>
+  <script>
+    try {
+      if (localStorage.getItem('lead-generator-stealth-mode-v1') === '1') {
+        document.documentElement.classList.add('stealth-mode');
+      }
+      var initView = location.hash === '#member' ? 'member' : (location.hash === '#phoneClue' ? 'phoneClue' : (localStorage.getItem('lead-generator-active-view-v1') || 'phoneClue'));
+      if (initView === 'member') {
+        document.documentElement.classList.add('view-member');
+        document.title = '基木鱼开店-会员';
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css?v=preview-20261230" />
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand">
-        <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="5.3" rx="4" ry="5.2" fill="#3478f6"/><ellipse cx="25.6" cy="12.6" rx="4.1" ry="5.5" transform="rotate(48 25.6 12.6)" fill="#3478f6"/><ellipse cx="20.5" cy="23.5" rx="4.6" ry="6.2" transform="rotate(35 20.5 23.5)" fill="#155cda"/><ellipse cx="7" cy="17.5" rx="4.2" ry="5.7" transform="rotate(-48 7 17.5)" fill="#ffba24"/><circle cx="14.4" cy="15.2" r="3.1" fill="#2b70ec"/></svg>
-        <span class="brand-name">百度营销</span><span class="brand-sub">基木鱼开店</span>
+      <div class="brand-logo-wrap" id="brandLogoTrigger" title="">
+        <img
+          class="brand-logo-img"
+          alt="百度营销 基木鱼开店"
+          src="data:image/png;base64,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"
+        />
       </div>
-      <span class="edition-badge">常用</span>
-      <button class="shop-switcher" type="button" aria-label="当前店铺"><span id="headerShopName">先驰汽车上门补胎修车搭电道路救援</span></button>
-      <div class="topbar-spacer"></div>
-      <span class="top-link">店铺学堂</span>
-      <span class="top-link">工具中心⌄</span>
-      <span class="divider"></span>
-      <span class="top-link">⇆ 本地店铺</span>
+      <div class="topbar-main">
+        <div class="topbar-left">
+          <span class="edition-badge">常用</span>
+          <button class="shop-switcher" type="button" aria-label="当前店铺">
+            <span id="headerShopName">先驰汽车上门补胎修车搭电道路救援</span>
+          </button>
+        </div>
+        <div class="topbar-right">
+          <span class="top-link top-link-sep">店铺学堂</span>
+          <span class="top-link top-link-sep top-tool-center">
+            工具中心
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="dls-icon top-chevron" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+            </svg>
+          </span>
+          <span class="biz-center-pill">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="dls-icon biz-pill-icon" aria-hidden="true">
+              <path fill="currentColor" d="M16.5 21.8V4.214l4.793 4.793 1.414-1.414L17.914 2.8c-1.26-1.26-3.414-.368-3.414 1.414V21.8h2zm-9-19.6v17.586l-4.793-4.793-1.414 1.414L6.086 21.2c1.26 1.26 3.414.367 3.414-1.414V2.2h-2z"></path>
+            </svg>
+            <span>本地店铺</span>
+          </span>
+          <span class="top-icon-btn top-mobile-icon" aria-label="手机端下载">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="dls-icon" aria-hidden="true">
+              <path fill="currentColor" d="M12 20a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"></path>
+              <path fill="currentColor" fill-rule="evenodd" d="M3.7 6a5 5 0 0 1 5-5h6.6a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H8.7a5 5 0 0 1-5-5V6zm5-3a3 3 0 0 0-3 3v8.8h12.6V6a3 3 0 0 0-3-3H8.7zm-3 15v-1.4h12.6V18a3 3 0 0 1-3 3H8.7a3 3 0 0 1-3-3z" clip-rule="evenodd"></path>
+            </svg>
+          </span>
+          <span class="top-icon-btn top-bell-icon" aria-label="消息通知">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 24" class="dls-icon" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M8.793 2.534a1.207 1.207 0 0 1 2.413 0v.473a6.71 6.71 0 0 1 5.563 6.61v3.068a11.677 11.677 0 0 1 2.209 3.132c.265.551.485 1.122.657 1.705.176.596-.297 1.16-.919 1.16H1.284c-.622 0-1.095-.564-.92-1.16.172-.583.393-1.154.658-1.705a11.676 11.676 0 0 1 2.331-3.253V9.617a6.71 6.71 0 0 1 5.44-6.588v-.495zM2.823 16.68a9.555 9.555 0 0 1 2.036-2.793c.16-.15.325-.295.494-.432V9.617a4.708 4.708 0 0 1 9.416-.003v1.559h-.007v2.378a9.058 9.058 0 0 1 1.126 1.13 9.555 9.555 0 0 1 1.288 2H2.824z" clip-rule="evenodd"></path>
+              <path fill="currentColor" d="M10 22.411a3 3 0 0 1-2.98-2.645h5.96A3 3 0 0 1 10 22.41z"></path>
+            </svg>
+          </span>
+          <div class="account-box" aria-label="账号菜单">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="dls-icon avatar-icon" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M14.472 12.177a3.955 3.955 0 1 0-4.887-.026A6.001 6.001 0 0 0 6 17.645h2a4 4 0 0 1 8 0h2a6.001 6.001 0 0 0-3.528-5.468zm-4.381-3.122a1.955 1.955 0 1 1 3.909 0 1.955 1.955 0 0 1-3.91 0z" clip-rule="evenodd"></path>
+              <path fill="currentColor" fill-rule="evenodd" d="M12 23c6.075 0 11-4.925 11-11S18.075 1 12 1 1 5.925 1 12s4.925 11 11 11zm0-2a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" clip-rule="evenodd"></path>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="dls-icon account-chevron" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
     </header>
 
     <aside class="sidebar">
-      <nav>
-        <a class="nav-main" href="#"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8.5 10 3l6.5 5.5v7.2a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3Z"/><path d="M8 17v-5h4v5"/></svg>首页</a>
-        <div class="nav-section">
-          <button class="nav-main nav-toggle" type="button"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14l-1.1-3H4.1Z"/><path d="M4.2 8v8.2h11.6V8M7.2 16.2v-4.5h5.6v4.5"/><path d="M3 7a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 2 0"/></svg>店铺<b></b></button>
+      <nav aria-label="后台主导航">
+        <a class="nav-main" href="#">
+          <span class="nav-icon-wrap">
+            <svg height="16" width="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs><linearGradient id="lg-home" x1="37.19%" x2="22.445%" y1="15.193%" y2="61.784%"><stop offset="0%" stop-color="#0127CC" stop-opacity=".3"></stop><stop offset="100%" stop-color="#0127CC" stop-opacity=".03"></stop></linearGradient></defs>
+              <g fill="none" fill-rule="evenodd" stroke="none" stroke-width="1">
+                <path d="M0 0h15.515v15.998H0V0z" fill="#0152CC" opacity=".02"></path>
+                <path d="M5.333 15.998c2.41 0 4.364-2.014 4.364-4.5C9.697 9.015 7.743 7 5.333 7S.97 9.014.97 11.5s1.953 4.5 4.363 4.5z" fill="url(#lg-home)"></path>
+                <path d="m9.029.617 5.257 3.154A2.5 2.5 0 0 1 15.5 5.915v6.083a4 4 0 0 1-4 4h-7a4 4 0 0 1-4-4V5.915a2.5 2.5 0 0 1 1.214-2.144L6.97.617a2 2 0 0 1 2.058 0zm-.772 1.287a.5.5 0 0 0-.432-.04l-.082.04-5.257 3.154a1 1 0 0 0-.477.727L2 5.915v6.083a2.5 2.5 0 0 0 2.336 2.495l.164.005h7a2.5 2.5 0 0 0 2.495-2.335l.005-.165V5.915a1 1 0 0 0-.378-.783l-.108-.074-5.257-3.154z" fill="#000" fill-rule="nonzero"></path>
+                <path d="M6.083 10.999h4.319a.75.75 0 1 1 0 1.5H6.083a.75.75 0 0 1 0-1.5z" fill="#0152CC"></path>
+              </g>
+            </svg>
+          </span>
+          <span>首页</span>
+        </a>
+
+        <div class="nav-section is-open">
+          <button class="nav-main nav-toggle" type="button" aria-expanded="true">
+            <span class="nav-icon-wrap">
+              <svg height="16" width="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs><linearGradient id="lg-shop" x1="37.19%" x2="22.445%" y1="15.193%" y2="61.784%"><stop offset="0%" stop-color="#0127CC" stop-opacity=".3"></stop><stop offset="100%" stop-color="#0127CC" stop-opacity=".03"></stop></linearGradient></defs>
+                <g fill="none" fill-rule="evenodd" stroke="none" stroke-width="1" transform="translate(.286)">
+                  <path d="M.214 0h15v15.467h-15V0z" fill="#000" opacity=".02"></path>
+                  <path d="M4.901 15.467c2.071 0 3.75-1.731 3.75-3.867 0-2.135-1.679-3.866-3.75-3.866-2.07 0-3.75 1.73-3.75 3.866s1.68 3.867 3.75 3.867z" fill="url(#lg-shop)" opacity=".8"></path>
+                  <path d="M12.609.942a2.25 2.25 0 0 1 2.149 1.583l.569 1.833a2.25 2.25 0 0 1-1.05 2.631v4.978a3.5 3.5 0 0 1-3.5 3.5H4.65a3.5 3.5 0 0 1-3.5-3.5V6.99a2.25 2.25 0 0 1-1.05-2.63l.57-1.834A2.25 2.25 0 0 1 2.818.942zm.167 6.358H2.65v4.667a2 2 0 0 0 1.851 1.995l.15.005h6.124a2 2 0 0 0 1.995-1.85l.005-.15V7.3zm-.167-4.858h-9.79a.75.75 0 0 0-.716.527l-.57 1.834a.75.75 0 0 0 .717.972h10.928a.75.75 0 0 0 .716-.972l-.569-1.834a.75.75 0 0 0-.716-.527z" fill="#000" fill-rule="nonzero"></path>
+                  <path d="M10.339 8.5a.75.75 0 0 1 .75.75v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 .75-.75z" fill="#0152CC"></path>
+                </g>
+              </svg>
+            </span>
+            <span>商家中心</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="nav-arrow" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+            </svg>
+          </button>
           <div class="nav-children">
-            <a href="#">店铺管理</a><a href="#">店铺装修</a><a href="#">店铺质检</a><a href="#">出卡诊断</a><a href="#">店铺成长</a><a href="#">权益中心</a>
+            <a href="#">店铺管理</a>
+            <a href="#">商户管理</a>
+            <a href="#">子账户管理</a>
+            <a href="#">服务保障管理</a>
+            <a href="#">违规管理</a>
+            <a href="#">节点惩罚记录</a>
+            <a href="#">广告授权管理</a>
+            <a href="#">关闭商户</a>
           </div>
         </div>
-        <div class="nav-section">
-          <button class="nav-main nav-toggle" type="button"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m3 6 3.2 3L10 4l3.8 5L17 6l-1.3 8.3H4.3Z"/><path d="M5 17h10"/></svg>会员<b></b></button>
-          <div class="nav-children"><a href="#">我的会员 <em>NEW</em></a><a href="#">流量宝</a></div>
+
+        <div class="nav-section" data-nav-section="member">
+          <button class="nav-main nav-toggle" type="button" data-nav-group="member" aria-expanded="false">
+            <span class="nav-icon-wrap">
+              <svg height="16" width="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs><linearGradient id="lg-member" x1="36.38%" x2="20.702%" y1="24.035%" y2="58.79%"><stop offset="0%" stop-color="#0127CC" stop-opacity=".3"></stop><stop offset="100%" stop-color="#0127CC" stop-opacity=".03"></stop></linearGradient></defs>
+                <g fill="none" fill-rule="evenodd" stroke="none" stroke-width="1">
+                  <path d="M5.352 11.366c2.07 0 3.585.37 3.585-1.766 0-2.135-1.678-3.866-3.75-3.866-2.07 0-2.799.308-2.799 2.444 0 2.135.893 3.188 2.964 3.188z" fill="url(#lg-member)" opacity=".8"></path>
+                  <g transform="translate(0 .25)">
+                    <path class="nav-icon-primary" d="M6.239 1.761a1.761 1.761 0 1 1 2.998 1.255l1.952 1.83 1.326-.517a1.761 1.761 0 1 1 2.423 1.251l-.8 5.008a1.468 1.468 0 0 1-1.449 1.236H3.311a1.468 1.468 0 0 1-1.45-1.236l-.8-5.008a1.762 1.762 0 1 1 2.401-1.156l.286-.059 1.359.481 1.698-1.79A1.757 1.757 0 0 1 6.24 1.76zM8 1.321a.44.44 0 1 0 0 .88.44.44 0 0 0 0-.88zM2.542 5.543l.054-.028 2.266.802c.398.14.84.034 1.131-.272L8.03 3.897l2.34 2.192c.3.281.734.365 1.117.216l1.965-.765.006.003-.769 4.813H3.311l-.769-4.813zm-1.22-1.58a.44.44 0 1 1 .88 0 .44.44 0 0 1-.88 0zm12.476 0a.44.44 0 1 1 .88 0 .44.44 0 0 1-.88 0z" fill="#000"></path>
+                    <path d="M2.862 14.972h10.276a.734.734 0 1 0 0-1.467H2.862a.734.734 0 0 0 0 1.467z" fill="#0152CC" fill-rule="nonzero"></path>
+                  </g>
+                </g>
+              </svg>
+            </span>
+            <span>增值中心</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="nav-arrow" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+            </svg>
+          </button>
+          <div class="nav-children">
+            <a href="#member" data-nav-view="member">会员</a>
+            <a href="#">流量宝</a>
+            <a href="#" class="nav-sub-has-arrow">品牌宝<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="nav-sub-arrow" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path></svg></a>
+          </div>
         </div>
+
         <div class="nav-section">
-          <button class="nav-main nav-toggle active-group" type="button"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="14" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="15.5" cy="10" r="2"/><path d="m6.1 12.3 2.8-4.6m3 .1 2 1.2M7 14h8.5v-1.8"/></svg>线索<b></b></button>
-          <div class="nav-children"><a href="#">咨询线索</a><a class="active" href="#">电话线索</a><a href="#">表单线索</a><a href="#">卡券线索</a></div>
+          <button class="nav-main nav-toggle" type="button" aria-expanded="false">
+            <span class="nav-icon-wrap">
+              <svg height="16" width="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs><linearGradient id="lg-decor" x1="37.19%" x2="22.445%" y1="15.193%" y2="61.784%"><stop offset="0%" stop-color="#0127CC" stop-opacity=".3"></stop><stop offset="100%" stop-color="#0127CC" stop-opacity=".03"></stop></linearGradient></defs>
+                <g fill="none" fill-rule="evenodd" stroke="none" stroke-width="1">
+                  <path d="M6.364 15c2.41 0 4.364-2.015 4.364-4.5S8.774 6 6.364 6 2 8.015 2 10.5 3.954 15 6.364 15z" fill="url(#lg-decor)" opacity=".8"></path>
+                  <g fill-rule="nonzero" transform="translate(1.3 .3)">
+                    <path d="M6.7 0a3.701 3.701 0 0 1 3.634 2.999L11.7 3a1.7 1.7 0 0 1 1.7 1.7v7a3.7 3.7 0 0 1-3.7 3.7h-6A3.7 3.7 0 0 1 0 11.7v-7A1.7 1.7 0 0 1 1.7 3l1.366-.001A3.701 3.701 0 0 1 6.7 0zm5 4.4h-2l-.014-.001H3.713L3.7 4.4l-.014-.001L1.7 4.4a.3.3 0 0 0-.292.231L1.4 4.7v7A2.3 2.3 0 0 0 3.7 14h6a2.3 2.3 0 0 0 2.3-2.3v-7a.3.3 0 0 0-.3-.3zm-5-3A2.301 2.301 0 0 0 4.509 3H8.89A2.301 2.301 0 0 0 6.7 1.4z" fill="#000"></path>
+                    <path d="M6.7 8a3.7 3.7 0 0 1 3.7 3.7.7.7 0 0 1-1.4 0 2.3 2.3 0 0 0-4.6 0 .7.7 0 0 1-1.4 0A3.7 3.7 0 0 1 6.7 8z" fill="#0052CC" transform="matrix(1 0 0 -1 0 20.4)"></path>
+                  </g>
+                </g>
+              </svg>
+            </span>
+            <span>装修中心</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="nav-arrow" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+            </svg>
+          </button>
+          <div class="nav-children">
+            <a href="#">店铺装修</a>
+            <a href="#">组件管理</a>
+          </div>
         </div>
+
+        <div class="nav-section is-open" data-nav-section="phoneClue">
+          <button class="nav-main nav-toggle active-group" type="button" data-nav-group="phoneClue" aria-expanded="true">
+            <span class="nav-icon-wrap">
+              <svg height="16" width="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs><linearGradient id="lg-clue" x1="37.19%" x2="22.445%" y1="15.193%" y2="61.784%"><stop offset="0%" stop-color="#0127CC" stop-opacity=".3"></stop><stop offset="100%" stop-color="#0127CC" stop-opacity=".03"></stop></linearGradient></defs>
+                <g fill="none" fill-rule="evenodd" stroke="none" stroke-width="1">
+                  <path d="M6.364 14c2.41 0 4.363-2.015 4.363-4.5S8.774 5 6.364 5 2 7.015 2 9.5 3.954 14 6.364 14z" fill="url(#lg-clue)"></path>
+                  <path class="nav-icon-primary" d="M1 11.467V1.07h1.386v8.054l1.112-1.09a2.218 2.218 0 1 1 4.14-.299l.712.714c.38-.302.86-.483 1.383-.483.316 0 .616.066.888.185l.525-.594a2.218 2.218 0 1 1 1.243.687l-.735.831a2.218 2.218 0 1 1-4.072.566l-.754-.754a2.207 2.207 0 0 1-1.317.434c-.387 0-.75-.1-1.067-.273l-2.058 2.017v.402a2.08 2.08 0 0 0 2.08 2.079h10.26v1.386H4.466A3.466 3.466 0 0 1 1 11.467zm3.68-4.364a.832.832 0 1 1 1.662 0 .832.832 0 0 1-1.663 0zm5.053 1.08a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM11.95 6.06a.832.832 0 1 1 1.663 0 .832.832 0 0 1-1.663 0z" fill="#000"></path>
+                  <path d="M9.735 7.96a2.225 2.225 0 1 1 0 4.45 2.225 2.225 0 0 1 0-4.45zm-.05 1.225a.95.95 0 1 0 0 1.9.95.95 0 0 0 0-1.9z" fill="#0152CC"></path>
+                </g>
+              </svg>
+            </span>
+            <span>线索中心</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="nav-arrow" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+            </svg>
+          </button>
+          <div class="nav-children">
+            <a href="#">咨询线索</a>
+            <a class="active" href="#phoneClue" data-nav-view="phoneClue">电话线索</a>
+            <a href="#">表单线索</a>
+            <a href="#">卡券线索</a>
+          </div>
+        </div>
+
         <div class="nav-section">
-          <button class="nav-main nav-toggle" type="button"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6.5h13l-.8 10H4.3Z"/><path d="M7 7V5a3 3 0 0 1 6 0v2"/></svg>商品<b></b></button>
-          <div class="nav-children"><a href="#">商品管理</a><a href="#">商品诊断</a></div>
+          <button class="nav-main nav-toggle" type="button" aria-expanded="false">
+            <span class="nav-icon-wrap">
+              <svg height="16" width="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs><linearGradient id="lg-growth" x1="36.38%" x2="20.702%" y1="15.193%" y2="61.784%"><stop offset="0%" stop-color="#0127CC" stop-opacity=".3"></stop><stop offset="100%" stop-color="#0127CC" stop-opacity=".03"></stop></linearGradient></defs>
+                <g fill="none" fill-rule="evenodd" stroke="none" stroke-width="1">
+                  <path d="M0 0h16v16H0V0z" fill="#000" opacity=".02"></path>
+                  <g transform="translate(.398 .398)">
+                    <path d="M5.22 14.161a4.235 4.235 0 1 0 0-8.47 4.235 4.235 0 0 0 0 8.47z" fill="url(#lg-growth)" opacity=".8"></path>
+                    <path d="M8.513.102a7.53 7.53 0 1 1-8.41 8.41l.059.002h6.352a2 2 0 0 0 1.995-1.85l.005-.15V.102zm1.501 1.956v4.511l-.01.205a3.5 3.5 0 0 1-3.3 3.235l-.19.005-4.456-.001.024.054a6.037 6.037 0 0 0 5.258 3.531l.233.004a6.03 6.03 0 0 0 2.495-11.52l-.054-.024z" fill="#000" fill-rule="nonzero"></path>
+                    <path d="M7.338 0v1.5a5.838 5.838 0 0 0-5.834 5.62l-.004.218H0A7.338 7.338 0 0 1 7.096.004L7.338 0z" fill="#0152CC" fill-rule="nonzero"></path>
+                  </g>
+                </g>
+              </svg>
+            </span>
+            <span>成长中心</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="nav-arrow" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+            </svg>
+          </button>
+          <div class="nav-children">
+            <a href="#">经营数据</a>
+            <a href="#">店铺成长</a>
+          </div>
         </div>
+
         <div class="nav-section">
-          <button class="nav-main nav-toggle" type="button"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9v3h3l7 3V6L6 9Z"/><path d="M6 12 7.2 17h2.5l-1.2-4M15 8v5"/></svg>营销<b></b></button>
-          <div class="nav-children"><a href="#">普通优惠券</a><a href="#">秒杀活动</a><a href="#">平台活动</a><a href="#">私信运营</a></div>
+          <button class="nav-main nav-toggle" type="button" aria-expanded="false">
+            <span class="nav-icon-wrap">
+              <svg height="16" width="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs><linearGradient id="lg-goods" x1="37.19%" x2="22.445%" y1="15.193%" y2="61.784%"><stop offset="0%" stop-color="#0127CC" stop-opacity=".3"></stop><stop offset="100%" stop-color="#0127CC" stop-opacity=".03"></stop></linearGradient></defs>
+                <g fill="none" fill-rule="evenodd" stroke="none" stroke-width="1">
+                  <path d="M5.564 15.7c2.41 0 4.364-2.015 4.364-4.5S7.974 6.7 5.564 6.7 1.2 8.715 1.2 11.2s1.954 4.5 4.364 4.5z" fill="url(#lg-goods)" opacity=".8"></path>
+                  <path d="M12.777.7a2 2 0 0 1 1.995 1.87l.549 8.368a4 4 0 0 1-3.992 4.262H4.671a4 4 0 0 1-3.992-4.262l.549-8.369A2 2 0 0 1 3.223.7h9.554zm0 1.5H3.223a.5.5 0 0 0-.486.382l-.013.085-.548 8.37a2.5 2.5 0 0 0 2.33 2.658l.165.005h6.658a2.5 2.5 0 0 0 2.5-2.5l-.005-.163-.548-8.37a.5.5 0 0 0-.413-.46l-.086-.007z" fill="#000" fill-rule="nonzero"></path>
+                  <path d="M10.868 5.95a.75.75 0 0 1 .75.75c0 2.066-1.633 3.75-3.66 3.75-2.026 0-3.66-1.684-3.66-3.75a.75.75 0 0 1 1.494-.102L5.8 6.7c0 1.248.972 2.25 2.16 2.25 1.187 0 2.159-1.002 2.159-2.25a.75.75 0 0 1 .75-.75z" fill="#0152CC" fill-rule="nonzero"></path>
+                </g>
+              </svg>
+            </span>
+            <span>商品中心</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="nav-arrow" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+            </svg>
+          </button>
+          <div class="nav-children">
+            <a href="#">商品管理</a>
+            <a href="#">商品诊断</a>
+          </div>
         </div>
-        <a class="nav-main" href="#"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V9m6 7V4m6 12v-7"/><path d="M2.5 16.5h15"/></svg>经营</a>
-        <div class="nav-section">
-          <button class="nav-main nav-toggle" type="button"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4Z"/><path d="M7 7h6M7 10h6M7 13h4"/></svg>订单<b></b></button>
-          <div class="nav-children"><a href="#">订单管理</a><a href="#">评价管理</a><a href="#">券码核销</a><a href="#">扫码买单</a></div>
-        </div>
-        <a class="nav-main" href="#"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5h10v9H8l-3 3Z"/><path d="M8 9h4"/></svg>售后</a>
-        <a class="nav-main" href="#"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M7 10h6M10 7v6"/></svg>资产</a>
-        <a class="nav-main" href="#"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4.5 17a5.5 5.5 0 0 1 11 0"/></svg>商户</a>
-        <a class="nav-main" href="#"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3"/><path d="m10 2 1 2.1 2.3.5 1.6-1.2 1.7 1.7-1.2 1.6.5 2.3L18 10l-2.1 1-.5 2.3 1.2 1.6-1.7 1.7-1.6-1.2-2.3.5L10 18l-1-2.1-2.3-.5-1.6 1.2-1.7-1.7 1.2-1.6-.5-2.3L2 10l2.1-1 .5-2.3-1.2-1.6 1.7-1.7 1.6 1.2L9 4.1Z"/></svg>设置</a>
-        <a class="nav-main" href="#"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3h8v5a4 4 0 0 1-8 0Z"/><path d="M10 12v3M7 17h6M6 5H3v2a3 3 0 0 0 3 3m8-5h3v2a3 3 0 0 1-3 3"/></svg>奖惩中心</a>
       </nav>
-      <button class="collapse-button" type="button">收起 <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h10M3 9h10M3 13h10M15 6l-3 3 3 3"/></svg></button>
     </aside>
 
     <main class="main-content">
-      <div class="page-heading">
-        <div><p class="eyebrow">线索管理</p><h1>电话线索</h1></div>
-        <div class="heading-actions"><button class="outline large export-image-button" type="button" id="exportImage">▣ 导出为图片</button><button class="primary large" type="button" id="openGenerator">＋ 新增后台数据</button></div>
+      <!-- ==================== 视图一：电话线索 ==================== -->
+      <div class="page-view" id="viewPhoneClue" data-view="phoneClue">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">线索管理</p>
+            <h1>电话线索</h1>
+          </div>
+          <div class="heading-actions">
+            <button class="outline large stealth-button" type="button" id="toggleStealthMode" title="进入纯净隐藏模式（按 Ctrl+Shift+H 或双击左上角 Logo 恢复）">隐藏模式</button>
+            <button class="outline large export-image-button" type="button" id="exportImage">▣ 导出为图片</button>
+            <button class="primary large" type="button" id="openGenerator">＋ 新增后台数据</button>
+          </div>
+        </div>
+
+        <section class="generator-card" id="generatorCard">
+          <form id="generatorForm" class="generator-form">
+            <label class="field store-field"><span>店铺名称</span><input id="storeName" name="storeName" autocomplete="off" maxlength="40" required /></label>
+            <label class="field"><span>开始时间</span><input id="startTime" name="startTime" type="datetime-local" required /></label>
+            <label class="field"><span>结束时间</span><input id="endTime" name="endTime" type="datetime-local" required /></label>
+            <div class="field generator-quick-field"><span>快捷日期</span><div class="generator-quick-dates" role="group" aria-label="生成日期快捷选择"><button type="button" data-generator-days="0">今天</button><button type="button" data-generator-days="1">昨天</button><button class="selected" type="button" data-generator-days="7">近7天</button></div></div>
+            <label class="field count-field"><span>线索数量</span><div class="number-control"><button type="button" data-step="-1">−</button><input id="leadCount" name="leadCount" type="number" min="1" max="500" value="9" required /><button type="button" data-step="1">＋</button></div></label>
+            <button class="generate-button" type="submit"><span>✦</span><b>确认并生成</b></button>
+            <section class="advanced-settings" aria-labelledby="advancedSettingsTitle">
+              <div class="advanced-heading"><strong id="advancedSettingsTitle">高级生成设置</strong><span>控制每日来电时段与日期分布</span></div>
+              <div class="advanced-grid">
+                <div class="daily-time-limit" role="group" aria-label="每日电话时间限制">
+                  <label class="field"><span>每日开始时间</span><input id="dailyStartTime" name="dailyStartTime" type="time" step="1" value="08:30:00" required /></label>
+                  <label class="field"><span>每日结束时间</span><input id="dailyEndTime" name="dailyEndTime" type="time" step="1" value="23:59:59" required /></label>
+                </div>
+                <label class="field connect-rate-field"><span>接通比例</span><span class="percent-control"><input id="connectRate" name="connectRate" type="number" min="0" max="100" step="0.1" value="90" required /><b>%</b></span></label>
+                <label class="field weight-field"><span>日期权重</span><select id="dateWeight" name="dateWeight"><option value="uniform">均匀分布</option><option value="recent">近期日期优先</option><option value="workday">工作日优先</option><option value="custom">自定义逐日权重</option></select></label>
+                <p class="weight-description" id="weightDescription">范围内每个日期获得相同的生成概率。</p>
+              </div>
+              <div class="custom-weight-panel" id="customWeightPanel" hidden>
+                <div class="custom-weight-header"><strong>每日相对权重</strong><span>数值越大，当天生成的线索越多；允许填 0。</span></div>
+                <div class="custom-weight-list" id="customWeightList"></div>
+              </div>
+            </section>
+          </form>
+          <p class="generator-note">每次生成会替换当前数据，支持 1–500 条；来电时间受每日时段与日期权重共同限制，未接通线索统一为“网民中止呼叫”。按 Ctrl+Shift+H 或双击左上角 Logo 可随时切换隐藏模式。</p>
+        </section>
+
+        <section class="filter-card">
+          <div class="filter-row">
+            <label class="inline-field">
+              <span>流量渠道</span>
+              <span class="select-wrap">
+                <select id="channelFilter">
+                  <option value="" selected>全部渠道</option>
+                  <option>店铺会员/流量宝</option>
+                  <option>自然搜索</option>
+                  <option>广告推广</option>
+                </select>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="select-arrow" aria-hidden="true">
+                  <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+                </svg>
+              </span>
+            </label>
+            <label class="inline-field">
+              <span>线索ID</span>
+              <input id="idFilter" placeholder="请填写线索ID" />
+            </label>
+            <label class="inline-field">
+              <span>手机号</span>
+              <input id="phoneFilter" inputmode="numeric" placeholder="请填写手机号" />
+            </label>
+            <div class="inline-field date-filter-group">
+              <span class="filter-label">线索时间</span>
+              <div class="date-picker-combo">
+                <span class="date-range">
+                  <input id="filterStartDate" type="date" aria-label="线索开始日期" />
+                  <i>~</i>
+                  <input id="filterEndDate" type="date" aria-label="线索结束日期" />
+                  <button class="calendar-trigger" id="calendarTrigger" type="button" aria-label="选择日期">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="currentColor" fill-rule="evenodd" d="M9 1.5H7V3h-.5a5 5 0 0 0-5 5v9.4a5 5 0 0 0 5 5h11a5 5 0 0 0 5-5V8a5 5 0 0 0-5-5H17V1.5h-2V3H9V1.5zM15 5H9v1.5H7V5h-.5a3 3 0 0 0-3 3v.5h17V8a3 3 0 0 0-3-3H17v1.5h-2V5zm5.5 5.5h-17v6.9a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6.9z" clip-rule="evenodd"></path>
+                    </svg>
+                  </button>
+                </span>
+                <div class="quick-dates">
+                  <button type="button" data-days="0">今天</button>
+                  <button type="button" data-days="1">昨天</button>
+                  <button class="selected" type="button" data-days="7">近7天</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="filter-actions">
+            <button class="primary" id="applyFilters" type="button">筛选</button>
+            <button class="secondary" id="clearFilters" type="button">清空筛选条件</button>
+          </div>
+        </section>
+
+        <section class="table-card">
+          <div class="table-toolbar">
+            <div class="count-copy">线索数量：<strong id="visibleCount">0</strong>个</div>
+            <div class="toolbar-actions">
+              <button class="outline" id="definitionsButton" type="button">查看明文线索</button>
+              <button class="outline" id="exportButton" type="button">下载线索</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <colgroup>
+                <col style="width: 136px; min-width: 136px;" />
+                <col style="width: 110px; min-width: 110px;" />
+                <col style="width: 108px; min-width: 108px;" />
+                <col style="width: 132px; min-width: 132px;" />
+                <col style="width: 116px; min-width: 116px;" />
+                <col style="width: 106px; min-width: 106px;" />
+                <col style="width: 144px; min-width: 144px;" />
+                <col style="width: 124px; min-width: 124px;" />
+                <col style="width: 162px; min-width: 162px;" />
+                <col style="width: 110px; min-width: 110px;" />
+                <col style="width: 96px; min-width: 96px;" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th><span class="th-inner">方案名称 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="ques-icon" aria-hidden="true"><path fill="currentColor" d="M12.054 18.34a1.242 1.242 0 1 0 0-2.484 1.242 1.242 0 0 0 0 2.484zM8.3 9.7a3.7 3.7 0 1 1 5.813 3.038c-.029.021-.064.05-.106.084-.12.1-.28.247-.438.431-.33.385-.569.835-.569 1.307h-2c0-1.148.57-2.048 1.05-2.608a5.739 5.739 0 0 1 .819-.78l-.004-.008a1.82 1.82 0 0 0 .08-.05l.011-.009.072-.052.009-.006A1.69 1.69 0 0 0 13.7 9.7a1.7 1.7 0 1 0-3.4 0h-2z"></path><path fill="currentColor" fill-rule="evenodd" d="M23 12c0 6.075-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1s11 4.925 11 11zm-2 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" clip-rule="evenodd"></path></svg></span></th>
+                  <th><span class="th-inner">线索ID <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="ques-icon" aria-hidden="true"><path fill="currentColor" d="M12.054 18.34a1.242 1.242 0 1 0 0-2.484 1.242 1.242 0 0 0 0 2.484zM8.3 9.7a3.7 3.7 0 1 1 5.813 3.038c-.029.021-.064.05-.106.084-.12.1-.28.247-.438.431-.33.385-.569.835-.569 1.307h-2c0-1.148.57-2.048 1.05-2.608a5.739 5.739 0 0 1 .819-.78l-.004-.008a1.82 1.82 0 0 0 .08-.05l.011-.009.072-.052.009-.006A1.69 1.69 0 0 0 13.7 9.7a1.7 1.7 0 1 0-3.4 0h-2z"></path><path fill="currentColor" fill-rule="evenodd" d="M23 12c0 6.075-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1s11 4.925 11 11zm-2 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" clip-rule="evenodd"></path></svg></span></th>
+                  <th><span class="th-inner">shopId</span></th>
+                  <th><span class="th-inner">店铺名称</span></th>
+                  <th><span class="th-inner">客户电话 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="ques-icon" aria-hidden="true"><path fill="currentColor" d="M12.054 18.34a1.242 1.242 0 1 0 0-2.484 1.242 1.242 0 0 0 0 2.484zM8.3 9.7a3.7 3.7 0 1 1 5.813 3.038c-.029.021-.064.05-.106.084-.12.1-.28.247-.438.431-.33.385-.569.835-.569 1.307h-2c0-1.148.57-2.048 1.05-2.608a5.739 5.739 0 0 1 .819-.78l-.004-.008a1.82 1.82 0 0 0 .08-.05l.011-.009.072-.052.009-.006A1.69 1.69 0 0 0 13.7 9.7a1.7 1.7 0 1 0-3.4 0h-2z"></path><path fill="currentColor" fill-rule="evenodd" d="M23 12c0 6.075-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1s11 4.925 11 11zm-2 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" clip-rule="evenodd"></path></svg></span></th>
+                  <th><span class="th-inner">店铺虚拟号 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="ques-icon" aria-hidden="true"><path fill="currentColor" d="M12.054 18.34a1.242 1.242 0 1 0 0-2.484 1.242 1.242 0 0 0 0 2.484zM8.3 9.7a3.7 3.7 0 1 1 5.813 3.038c-.029.021-.064.05-.106.084-.12.1-.28.247-.438.431-.33.385-.569.835-.569 1.307h-2c0-1.148.57-2.048 1.05-2.608a5.739 5.739 0 0 1 .819-.78l-.004-.008a1.82 1.82 0 0 0 .08-.05l.011-.009.072-.052.009-.006A1.69 1.69 0 0 0 13.7 9.7a1.7 1.7 0 1 0-3.4 0h-2z"></path><path fill="currentColor" fill-rule="evenodd" d="M23 12c0 6.075-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1s11 4.925 11 11zm-2 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" clip-rule="evenodd"></path></svg></span></th>
+                  <th><span class="th-inner">线索来源 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="ques-icon" aria-hidden="true"><path fill="currentColor" d="M12.054 18.34a1.242 1.242 0 1 0 0-2.484 1.242 1.242 0 0 0 0 2.484zM8.3 9.7a3.7 3.7 0 1 1 5.813 3.038c-.029.021-.064.05-.106.084-.12.1-.28.247-.438.431-.33.385-.569.835-.569 1.307h-2c0-1.148.57-2.048 1.05-2.608a5.739 5.739 0 0 1 .819-.78l-.004-.008a1.82 1.82 0 0 0 .08-.05l.011-.009.072-.052.009-.006A1.69 1.69 0 0 0 13.7 9.7a1.7 1.7 0 1 0-3.4 0h-2z"></path><path fill="currentColor" fill-rule="evenodd" d="M23 12c0 6.075-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1s11 4.925 11 11zm-2 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" clip-rule="evenodd"></path></svg></span></th>
+                  <th><span class="th-inner">流量渠道 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="ques-icon" aria-hidden="true"><path fill="currentColor" d="M12.054 18.34a1.242 1.242 0 1 0 0-2.484 1.242 1.242 0 0 0 0 2.484zM8.3 9.7a3.7 3.7 0 1 1 5.813 3.038c-.029.021-.064.05-.106.084-.12.1-.28.247-.438.431-.33.385-.569.835-.569 1.307h-2c0-1.148.57-2.048 1.05-2.608a5.739 5.739 0 0 1 .819-.78l-.004-.008a1.82 1.82 0 0 0 .08-.05l.011-.009.072-.052.009-.006A1.69 1.69 0 0 0 13.7 9.7a1.7 1.7 0 1 0-3.4 0h-2z"></path><path fill="currentColor" fill-rule="evenodd" d="M23 12c0 6.075-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1s11 4.925 11 11zm-2 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" clip-rule="evenodd"></path></svg></span></th>
+                  <th><span class="th-inner">时间 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="ques-icon" aria-hidden="true"><path fill="currentColor" d="M12.054 18.34a1.242 1.242 0 1 0 0-2.484 1.242 1.242 0 0 0 0 2.484zM8.3 9.7a3.7 3.7 0 1 1 5.813 3.038c-.029.021-.064.05-.106.084-.12.1-.28.247-.438.431-.33.385-.569.835-.569 1.307h-2c0-1.148.57-2.048 1.05-2.608a5.739 5.739 0 0 1 .819-.78l-.004-.008a1.82 1.82 0 0 0 .08-.05l.011-.009.072-.052.009-.006A1.69 1.69 0 0 0 13.7 9.7a1.7 1.7 0 1 0-3.4 0h-2z"></path><path fill="currentColor" fill-rule="evenodd" d="M23 12c0 6.075-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1s11 4.925 11 11zm-2 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" clip-rule="evenodd"></path></svg></span></th>
+                  <th><span class="th-inner">通话录音 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="ques-icon" aria-hidden="true"><path fill="currentColor" d="M12.054 18.34a1.242 1.242 0 1 0 0-2.484 1.242 1.242 0 0 0 0 2.484zM8.3 9.7a3.7 3.7 0 1 1 5.813 3.038c-.029.021-.064.05-.106.084-.12.1-.28.247-.438.431-.33.385-.569.835-.569 1.307h-2c0-1.148.57-2.048 1.05-2.608a5.739 5.739 0 0 1 .819-.78l-.004-.008a1.82 1.82 0 0 0 .08-.05l.011-.009.072-.052.009-.006A1.69 1.69 0 0 0 13.7 9.7a1.7 1.7 0 1 0-3.4 0h-2z"></path><path fill="currentColor" fill-rule="evenodd" d="M23 12c0 6.075-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1s11 4.925 11 11zm-2 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" clip-rule="evenodd"></path></svg></span></th>
+                  <th><span class="th-inner">通话状态 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="ques-icon" aria-hidden="true"><path fill="currentColor" d="M12.054 18.34a1.242 1.242 0 1 0 0-2.484 1.242 1.242 0 0 0 0 2.484zM8.3 9.7a3.7 3.7 0 1 1 5.813 3.038c-.029.021-.064.05-.106.084-.12.1-.28.247-.438.431-.33.385-.569.835-.569 1.307h-2c0-1.148.57-2.048 1.05-2.608a5.739 5.739 0 0 1 .819-.78l-.004-.008a1.82 1.82 0 0 0 .08-.05l.011-.009.072-.052.009-.006A1.69 1.69 0 0 0 13.7 9.7a1.7 1.7 0 1 0-3.4 0h-2z"></path><path fill="currentColor" fill-rule="evenodd" d="M23 12c0 6.075-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1s11 4.925 11 11zm-2 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" clip-rule="evenodd"></path></svg></span></th>
+                </tr>
+              </thead>
+              <tbody id="leadTableBody"></tbody>
+            </table>
+            <div class="empty-state" id="emptyState" hidden>暂无数据</div>
+          </div>
+          <div class="pagination" id="paginationBar">
+            <span id="pageSummary" class="sr-only">共 0 条</span>
+            <label class="page-size select-wrap">
+              <select id="pageSize" aria-label="每页条数">
+                <option value="10">10条/页</option>
+                <option value="20" selected>20条/页</option>
+                <option value="50">50条/页</option>
+                <option value="100">100条/页</option>
+              </select>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="select-arrow" aria-hidden="true">
+                <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+              </svg>
+            </label>
+            <div class="pager-nav">
+              <button id="prevPage" class="pager-arrow" type="button" aria-label="上一页">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 24" aria-hidden="true">
+                  <path fill="currentColor" fill-rule="evenodd" d="m2.462 12 7.222-6.77-1.368-1.46-8 7.5a1 1 0 0 0 0 1.46l8 7.5 1.368-1.46L2.462 12z" clip-rule="evenodd"></path>
+                </svg>
+              </button>
+              <div class="page-buttons" id="pageButtons"></div>
+              <button id="nextPage" class="pager-arrow" type="button" aria-label="下一页">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 24" aria-hidden="true">
+                  <path fill="currentColor" fill-rule="evenodd" d="M10 12a1 1 0 0 1-.316.73l-8 7.5-1.368-1.46L7.538 12 .316 5.23l1.368-1.46 8 7.5A1 1 0 0 1 10 12z" clip-rule="evenodd"></path>
+                </svg>
+              </button>
+            </div>
+            <label class="go-page">
+              <span>去第</span>
+              <input id="gotoPage" type="number" min="1" value="" aria-label="跳转页码" />
+              <span>页</span>
+              <button id="goPage" type="button">确定</button>
+            </label>
+          </div>
+        </section>
       </div>
 
-      <section class="generator-card" id="generatorCard">
-        <form id="generatorForm" class="generator-form">
-          <label class="field store-field"><span>店铺名称</span><input id="storeName" name="storeName" autocomplete="off" maxlength="40" required /></label>
-          <label class="field"><span>开始时间</span><input id="startTime" name="startTime" type="datetime-local" required /></label>
-          <label class="field"><span>结束时间</span><input id="endTime" name="endTime" type="datetime-local" required /></label>
-          <div class="field generator-quick-field"><span>快捷日期</span><div class="generator-quick-dates" role="group" aria-label="生成日期快捷选择"><button type="button" data-generator-days="0">今天</button><button type="button" data-generator-days="1">昨天</button><button class="selected" type="button" data-generator-days="7">近7天</button></div></div>
-          <label class="field count-field"><span>线索数量</span><div class="number-control"><button type="button" data-step="-1">−</button><input id="leadCount" name="leadCount" type="number" min="1" max="500" value="9" required /><button type="button" data-step="1">＋</button></div></label>
-          <button class="generate-button" type="submit"><span>✦</span><b>确认并生成</b></button>
-          <section class="advanced-settings" aria-labelledby="advancedSettingsTitle">
-            <div class="advanced-heading"><strong id="advancedSettingsTitle">高级生成设置</strong><span>控制每日来电时段与日期分布</span></div>
-            <div class="advanced-grid">
-              <div class="daily-time-limit" role="group" aria-label="每日电话时间限制">
-                <label class="field"><span>每日开始时间</span><input id="dailyStartTime" name="dailyStartTime" type="time" step="1" value="08:30:00" required /></label>
-                <label class="field"><span>每日结束时间</span><input id="dailyEndTime" name="dailyEndTime" type="time" step="1" value="23:59:59" required /></label>
+      <!-- ==================== 视图二：我的会员 ==================== -->
+      <div class="page-view" id="viewMember" data-view="member" hidden>
+        <div class="member-page-heading">
+          <div class="member-heading-left">
+            <h1>我的会员</h1>
+            <span class="member-title-tip">店铺购买会员需要满足的条件，<button type="button" class="text-action-btn" id="memberRuleBtn">点击查看详情说明</button>。</span>
+            <span class="sign-agreement-done" id="memberAgreementBtn">已签署协议：《百度店铺会员服务协议》</span>
+          </div>
+          <div class="member-heading-right">
+            <div class="heading-actions member-custom-actions">
+              <button class="outline large stealth-button" type="button" id="memberToggleStealth" title="进入纯净隐藏模式（按 Ctrl+Shift+H 或双击左上角 Logo 恢复）">隐藏模式</button>
+              <button class="outline large export-image-button" type="button" id="memberExportImage">▣ 导出为图片</button>
+              <button class="primary large" type="button" id="openMemberGenerator">✦ 会员数据管理</button>
+            </div>
+            <button type="button" class="member-invoice-btn" id="memberInvoiceBtn">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="invoice-icon" aria-hidden="true">
+                <path fill="currentColor" d="M18 17H6v-2h12v2z"></path>
+                <path fill="currentColor" fill-rule="evenodd" d="M8 7a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H8zm0 2h8v2H8V9z" clip-rule="evenodd"></path>
+                <path fill="currentColor" fill-rule="evenodd" d="M1.5 6.5a5 5 0 0 1 5-5h11a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5h-11a5 5 0 0 1-5-5v-11zm5-3a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-11a3 3 0 0 0-3-3h-11z" clip-rule="evenodd"></path>
+              </svg>
+              <span>开具发票</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 会员数据生成管理台（隐藏模式下彻底隐藏） -->
+        <section class="generator-card member-generator-card" id="memberGeneratorCard">
+          <form id="memberGeneratorForm" class="member-gen-form">
+            <div class="member-gen-topbar">
+              <div class="member-gen-title-group">
+                <strong>会员数据生成台</strong>
+                <span class="member-sync-badge" id="memberPhoneSyncBadge">当前周期电话线索匹配：0 条</span>
               </div>
-              <label class="field connect-rate-field"><span>接通比例</span><span class="percent-control"><input id="connectRate" name="connectRate" type="number" min="0" max="100" step="0.1" value="90" required /><b>%</b></span></label>
-              <label class="field weight-field"><span>日期权重</span><select id="dateWeight" name="dateWeight"><option value="uniform">均匀分布</option><option value="recent">近期日期优先</option><option value="workday">工作日优先</option><option value="custom">自定义逐日权重</option></select></label>
-              <p class="weight-description" id="weightDescription">范围内每个日期获得相同的生成概率。</p>
+              <div class="member-gen-controls">
+                <label class="sync-checkbox">
+                  <input type="checkbox" id="memberSyncPhone" checked />
+                  <span>电话线索数自动同步「电话线索」板块</span>
+                </label>
+                <label class="member-nav-ratio-control" title="自动生成时「导航量」占「电话线索数」的目标比例（默认 70%，仅影响导航相关指标）">
+                  <span>导航比例</span>
+                  <span class="member-percent-input">
+                    <input id="memberNavRatio" type="number" min="0" max="300" step="1" value="70" />
+                    <b>%</b>
+                  </span>
+                </label>
+                <label class="member-variance-select">
+                  <span>生成波动</span>
+                  <select id="memberVarianceMode">
+                    <option value="tight" selected>贴近中位数 (±8%)</option>
+                    <option value="natural">自然随机 (±18%)</option>
+                    <option value="exact">严格中位数锚定</option>
+                  </select>
+                </label>
+                <button class="generate-button member-gen-btn" type="button" id="memberAutoGenerate"><span>✦</span><b>按中位数生成</b></button>
+                <button class="member-ghost-btn" type="submit">保存微调</button>
+              </div>
             </div>
-            <div class="custom-weight-panel" id="customWeightPanel" hidden>
-              <div class="custom-weight-header"><strong>每日相对权重</strong><span>数值越大，当天生成的线索越多；允许填 0。</span></div>
-              <div class="custom-weight-list" id="customWeightList"></div>
+
+            <div class="member-gen-section">
+              <div class="advanced-heading"><strong>核心数据指标微调</strong><span>修改后点击「保存微调」或直接回车即时生效；意向值自动按 7 项互动线索求和</span></div>
+              <div class="member-metrics-grid">
+                <label class="field"><span>曝光量</span><input id="mgExposure" type="number" min="0" step="1" /></label>
+                <label class="field"><span>点击量</span><input id="mgClicks" type="number" min="0" step="1" /></label>
+                <label class="field"><span>访问量</span><input id="mgVisits" type="number" min="0" step="1" /></label>
+                <label class="field"><span>访客数</span><input id="mgVisitors" type="number" min="0" step="1" /></label>
+                <label class="field"><span>流量宝消耗</span><input id="mgCost" type="number" min="0" step="0.01" /></label>
+                <label class="field"><span>意向用户</span><input id="mgIntentUsers" type="number" min="0" step="1" /></label>
+                <label class="field"><span>电话线索数</span><input id="mgPhoneLeads" type="number" min="0" step="1" /></label>
+                <label class="field"><span>分享量</span><input id="mgShare" type="number" min="0" step="1" /></label>
+                <label class="field"><span>收藏量</span><input id="mgFavorite" type="number" min="0" step="1" /></label>
+                <label class="field"><span>表单线索数</span><input id="mgFormLeads" type="number" min="0" step="1" /></label>
+                <label class="field"><span>卡券线索数</span><input id="mgCardLeads" type="number" min="0" step="1" /></label>
+                <label class="field"><span>咨询留联数</span><input id="mgConsultLeads" type="number" min="0" step="1" /></label>
+                <label class="field"><span>订单数</span><input id="mgOrders" type="number" min="0" step="1" /></label>
+                <label class="field"><span>导航量</span><input id="mgNav" type="number" min="0" step="1" /></label>
+                <label class="field"><span>导航用户数</span><input id="mgNavUsers" type="number" min="0" step="1" /></label>
+                <label class="field"><span>到店用户数</span><input id="mgStoreUsers" type="number" min="0" step="1" /></label>
+              </div>
             </div>
-          </section>
-        </form>
-        <p class="generator-note">每次生成会替换当前数据，支持 1–500 条；来电时间受每日时段与日期权重共同限制，未接通线索统一为“网民中止呼叫”。</p>
-      </section>
 
-      <section class="filter-card">
-        <div class="filter-row">
-          <label class="inline-field"><span>流量渠道</span><select id="channelFilter"><option value="" selected>全部渠道</option><option>店铺会员/流量宝</option><option>自然搜索</option><option>广告推广</option></select></label>
-          <label class="inline-field"><span>线索ID</span><input id="idFilter" placeholder="请填写线索ID" /></label>
-          <label class="inline-field"><span>手机号</span><input id="phoneFilter" inputmode="numeric" placeholder="请填写手机号" /></label>
-          <label class="inline-field date-filter"><span>线索时间</span><span class="date-range"><input id="filterStartDate" type="date" aria-label="线索开始日期" /><i>~</i><input id="filterEndDate" type="date" aria-label="线索结束日期" /></span></label>
-          <div class="quick-dates"><button type="button" data-days="0">今天</button><button type="button" data-days="1">昨天</button><button class="selected" type="button" data-days="7">近7天</button></div>
-        </div>
-        <div class="filter-actions"><button class="primary" id="applyFilters" type="button">筛选</button><button class="secondary" id="clearFilters" type="button">清空筛选条件</button></div>
-      </section>
+            <div class="member-gen-section">
+              <div class="advanced-heading"><strong>会员列表档案设置</strong><span>控制底部会员列表展示内容，店铺名称与店铺ID默认与「电话线索」板块保持一致</span></div>
+              <div class="member-profile-grid">
+                <label class="field"><span>店铺名称</span><input id="mpStoreName" type="text" maxlength="50" /></label>
+                <label class="field"><span>店铺ID</span><input id="mpShopId" type="text" maxlength="20" /></label>
+                <label class="field"><span>会员类型</span><select id="mpMemberType"><option value="百度店铺会员">百度店铺会员</option><option value="本地服务会员">本地服务会员</option></select></label>
+                <label class="field"><span>门店类型</span><select id="mpStoreType"><option value="真实门店">真实门店</option><option value="上门服务">上门服务</option></select></label>
+                <label class="field"><span>城市</span><input id="mpCity" type="text" maxlength="20" /></label>
+                <label class="field mp-address-field"><span>POI地址</span><input id="mpAddress" type="text" maxlength="80" /></label>
+                <label class="field"><span>会员开始时间</span><input id="mpStartTime" type="text" placeholder="YYYY-MM-DD 00:00:00" /></label>
+                <label class="field"><span>会员到期时间</span><input id="mpEndTime" type="text" placeholder="YYYY-MM-DD 23:59:59" /></label>
+                <label class="field"><span>会员状态</span><select id="mpStatus"><option value="生效中">生效中</option><option value="待生效">待生效</option><option value="已失效">已失效</option></select></label>
+              </div>
+            </div>
+          </form>
+          <p class="generator-note">数据基准源自实采百度店铺会员账号中位数（近30日中位曝光 50,005 / 点击 526 / 访问 519 / 访客 299 / 消耗 827.79）；电话线索数默认实时按选定日期匹配「电话线索」板块，导航量默认按电话线索数的 70%（可在上方调整比例）联动生成。按 Ctrl+Shift+H 或双击左上角 Logo 随时切换隐藏模式。</p>
+        </section>
 
-      <section class="table-card">
-        <div class="table-toolbar">
-          <div class="count-copy">线索数量：<strong id="visibleCount">0</strong> 个</div>
-          <div><button class="outline" id="definitionsButton" type="button">查看明文线索</button><button class="outline" id="exportButton" type="button">下载线索</button></div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>方案名称 <span class="hint">?</span></th><th>线索ID <span class="hint">?</span></th><th>shopId</th><th>店铺名称</th><th>客户电话 <span class="hint">?</span></th><th>店铺虚拟号 <span class="hint">?</span></th><th>线索来源 <span class="hint">?</span></th><th>流量渠道 <span class="hint">?</span></th><th>时间 <span class="hint">?</span></th><th>通话录音 <span class="hint">?</span></th><th>通话状态 <span class="hint">?</span></th></tr></thead>
-            <tbody id="leadTableBody"></tbody>
-          </table>
-          <div class="empty-state" id="emptyState" hidden><div>⌕</div><h3>没有找到线索</h3><p>调整筛选条件或重新生成一批数据</p></div>
-        </div>
-        <div class="pagination">
-          <label class="page-size"><select id="pageSize"><option value="10">10条/页</option><option value="20" selected>20条/页</option><option value="50">50条/页</option><option value="100">100条/页</option></select></label>
-          <span id="pageSummary">共 0 条</span>
-          <button id="prevPage" type="button" aria-label="上一页">‹</button><div class="page-buttons" id="pageButtons"></div><button id="nextPage" type="button" aria-label="下一页">›</button>
-          <label class="go-page">去第 <input id="gotoPage" type="number" min="1" value="1" /> 页 <button id="goPage" type="button">确定</button></label>
-        </div>
-      </section>
+        <!-- 官方棕色商务 Banner -->
+        <section class="member-banner-card" id="memberBannerCard" aria-label="百度店铺会员推广横幅">
+          <img id="memberBannerImg" class="member-banner-img" alt="百度店铺会员，极简式本地推广" />
+        </section>
+
+        <!-- 数据总览 + 数据曲线图 -->
+        <section class="member-data-card">
+          <div class="data-overview">
+            <div class="data-overview-head">
+              <div class="data-overview-title-wrap">
+                <span class="data-overview-head-title">数据总览</span>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="ques-icon overview-title-ques" aria-hidden="true">
+                  <path fill="currentColor" d="M12.054 18.34a1.242 1.242 0 1 0 0-2.484 1.242 1.242 0 0 0 0 2.484zM8.3 9.7a3.7 3.7 0 1 1 5.813 3.038c-.029.021-.064.05-.106.084-.12.1-.28.247-.438.431-.33.385-.569.835-.569 1.307h-2c0-1.148.57-2.048 1.05-2.608a5.739 5.739 0 0 1 .819-.78l-.004-.008a1.82 1.82 0 0 0 .08-.05l.011-.009.072-.052.009-.006A1.69 1.69 0 0 0 13.7 9.7a1.7 1.7 0 1 0-3.4 0h-2z"></path>
+                  <path fill="currentColor" fill-rule="evenodd" d="M23 12c0 6.075-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1s11 4.925 11 11zm-2 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" clip-rule="evenodd"></path>
+                </svg>
+              </div>
+              <div class="data-overview-tools">
+                <span class="date-range member-date-range">
+                  <input id="memberStartDate" type="date" aria-label="会员数据开始日期" />
+                  <i>~</i>
+                  <input id="memberEndDate" type="date" aria-label="会员数据结束日期" />
+                  <button class="calendar-trigger" id="memberCalendarTrigger" type="button" aria-label="选择统计日期">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="currentColor" fill-rule="evenodd" d="M9 1.5H7V3h-.5a5 5 0 0 0-5 5v9.4a5 5 0 0 0 5 5h11a5 5 0 0 0 5-5V8a5 5 0 0 0-5-5H17V1.5h-2V3H9V1.5zM15 5H9v1.5H7V5h-.5a3 3 0 0 0-3 3v.5h17V8a3 3 0 0 0-3-3H17v1.5h-2V5zm5.5 5.5h-17v6.9a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6.9z" clip-rule="evenodd"></path>
+                    </svg>
+                  </button>
+                </span>
+                <div class="quick-dates member-quick-dates" role="group" aria-label="会员数据时间快捷选择">
+                  <button type="button" data-member-days="1">昨日</button>
+                  <button class="selected" type="button" data-member-days="7">近7日</button>
+                  <button type="button" data-member-days="30">近30日</button>
+                </div>
+                <button type="button" class="outline member-export-csv-btn" id="memberExportCsv">
+                  <span>导出</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="export-chevron" aria-hidden="true">
+                    <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="data-overview-grid-wrap">
+              <div class="data-overview-grid" id="memberOverviewGrid"></div>
+              <button type="button" class="member-expand-btn" id="memberExpandMetrics" aria-expanded="false">
+                <span id="memberExpandMetricsText">展开</span>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="expand-arrow" aria-hidden="true">
+                  <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="member-chart-wrap">
+            <div class="member-chart-header" id="memberChartHeader">
+              <div class="member-chart-title">数据曲线图</div>
+              <button type="button" class="member-chart-toggle" id="memberToggleChart" aria-expanded="false">
+                <span id="memberToggleChartText">展开曲线图</span>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="expand-arrow" aria-hidden="true">
+                  <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="member-chart-body" id="memberChartPanel" hidden>
+              <div class="member-chart-legend" id="memberChartLegend"></div>
+              <div class="member-chart-canvas-wrap">
+                <canvas id="memberTrendCanvas" height="240"></canvas>
+                <div class="chart-tooltip" id="memberChartTooltip" hidden></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 会员列表卡片 -->
+        <section class="member-list-card">
+          <div class="member-list-title">
+            <span>会员列表</span>
+            <span class="member-card-tips">若存在C端不出卡问题请前往<button type="button" class="text-action-btn" id="memberDiagBtn">出卡诊断</button>了解具体原因</span>
+          </div>
+          <div class="member-list-filter-row">
+            <label class="member-inline-field">
+              <span>店铺名称</span>
+              <input id="memberListNameFilter" placeholder="请输入店铺名称" />
+            </label>
+            <label class="member-inline-field">
+              <span>状态</span>
+              <span class="select-wrap">
+                <select id="memberListStatusFilter">
+                  <option value="">全部</option>
+                  <option value="生效中">生效中</option>
+                  <option value="待生效">待生效</option>
+                  <option value="已失效">已失效</option>
+                </select>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="select-arrow" aria-hidden="true">
+                  <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+                </svg>
+              </span>
+            </label>
+            <label class="member-inline-field">
+              <span>会员类型</span>
+              <span class="select-wrap">
+                <select id="memberListTypeFilter">
+                  <option value="">全部</option>
+                  <option value="百度店铺会员">百度店铺会员</option>
+                  <option value="本地服务会员">本地服务会员</option>
+                </select>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="select-arrow" aria-hidden="true">
+                  <path fill="currentColor" fill-rule="evenodd" d="M13.709 16.406a2 2 0 0 1-2.918 0L4.02 9.184l1.458-1.368 6.771 7.222 6.77-7.222 1.46 1.368-6.771 7.222z" clip-rule="evenodd"></path>
+                </svg>
+              </span>
+            </label>
+            <button class="primary" id="memberListApplyFilter" type="button">筛选</button>
+            <button class="secondary" id="memberListClearFilter" type="button">清空筛选条件</button>
+            <button class="primary member-renew-btn" id="memberRenewBtn" type="button" disabled>一键续费</button>
+          </div>
+
+          <div class="table-wrap member-table-wrap">
+            <table class="member-table">
+              <colgroup>
+                <col style="width: 44px;" />
+                <col style="width: 15%;" />
+                <col style="width: 9%;" />
+                <col style="width: 10%;" />
+                <col style="width: 7.5%;" />
+                <col style="width: 6.5%;" />
+                <col style="width: 15%;" />
+                <col style="width: 15%;" />
+                <col style="width: 15%;" />
+                <col style="width: 7%;" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th class="checkbox-col"><input type="checkbox" class="one-checkbox" id="memberCheckAll" aria-label="全选" /></th>
+                  <th><span class="th-inner">店铺名称</span></th>
+                  <th><span class="th-inner">店铺ID</span></th>
+                  <th><span class="th-inner">会员类型 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="ques-icon" aria-hidden="true"><path fill="currentColor" d="M12.054 18.34a1.242 1.242 0 1 0 0-2.484 1.242 1.242 0 0 0 0 2.484zM8.3 9.7a3.7 3.7 0 1 1 5.813 3.038c-.029.021-.064.05-.106.084-.12.1-.28.247-.438.431-.33.385-.569.835-.569 1.307h-2c0-1.148.57-2.048 1.05-2.608a5.739 5.739 0 0 1 .819-.78l-.004-.008a1.82 1.82 0 0 0 .08-.05l.011-.009.072-.052.009-.006A1.69 1.69 0 0 0 13.7 9.7a1.7 1.7 0 1 0-3.4 0h-2z"></path><path fill="currentColor" fill-rule="evenodd" d="M23 12c0 6.075-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1s11 4.925 11 11zm-2 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" clip-rule="evenodd"></path></svg></span></th>
+                  <th><span class="th-inner">门店类型</span></th>
+                  <th><span class="th-inner">城市</span></th>
+                  <th><span class="th-inner">POI地址</span></th>
+                  <th><span class="th-inner">会员开始时间 <span class="sort-icons" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M11.366 2.823a.8.8 0 0 1 1.268 0l5.303 6.889A.8.8 0 0 1 17.303 11H6.697a.8.8 0 0 1-.633-1.288l5.302-6.889z"/></svg><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.634 21.177a.8.8 0 0 1-1.268 0l-5.303-6.889A.8.8 0 0 1 6.697 13h10.605a.8.8 0 0 1 .634 1.288l-5.302 6.889z"/></svg></span></span></th>
+                  <th><span class="th-inner">会员到期时间 <span class="sort-icons" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M11.366 2.823a.8.8 0 0 1 1.268 0l5.303 6.889A.8.8 0 0 1 17.303 11H6.697a.8.8 0 0 1-.633-1.288l5.302-6.889z"/></svg><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.634 21.177a.8.8 0 0 1-1.268 0l-5.303-6.889A.8.8 0 0 1 6.697 13h10.605a.8.8 0 0 1 .634 1.288l-5.302 6.889z"/></svg></span></span></th>
+                  <th><span class="th-inner">状态</span></th>
+                </tr>
+              </thead>
+              <tbody id="memberTableBody"></tbody>
+            </table>
+            <div class="empty-state" id="memberEmptyState" hidden>暂无数据</div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="page-footer">
+        京公网安备11000002000001号 互联网新闻信息服务许可 ©2026 Baidu<a href="http://www.baidu.com/duty/" target="_blank" rel="noreferrer noopener">使用百度前必读</a>
+      </footer>
     </main>
+
+    <div class="helper-agent-box" id="helperAgentBox" role="button" tabindex="0" aria-label="店铺会员小助手">
+      <div class="service-entry">
+        <span class="service-entry-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="11" fill="#ffffff" />
+            <circle cx="12" cy="12" r="9.5" fill="#eaf2ff" />
+            <path d="M7.2 12.2a4.8 4.8 0 0 1 9.6 0v2.6a1.4 1.4 0 0 1-1.4 1.4h-.8v-3.5h1v-.5a3.6 3.6 0 0 0-7.2 0v.5h1v3.5h-.8a1.4 1.4 0 0 1-1.4-1.4v-2.6z" fill="#1a6eff"/>
+            <circle cx="10.4" cy="12.2" r="0.9" fill="#0054e6"/>
+            <circle cx="13.6" cy="12.2" r="0.9" fill="#0054e6"/>
+            <path d="M10.4 14.5c.45.55 1 .8 1.6.8s1.15-.25 1.6-.8" fill="none" stroke="#0054e6" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="service-entry-text">店铺会员小助手</span>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <dialog id="phoneDialog">
       <button class="dialog-close" id="closeDialog" type="button">×</button>
-      <div class="dialog-icon">✓</div><h2>明文线索已解锁</h2><p>表格中的客户电话已完整显示。再次点击按钮可恢复脱敏展示。</p>
+      <div class="dialog-icon">✓</div>
+      <h2>明文线索已解锁</h2>
+      <p>表格中的客户电话已完整显示。再次点击按钮可恢复脱敏展示。</p>
       <button class="primary dialog-confirm" id="confirmDialog" type="button">知道了</button>
     </dialog>
   </div>
   <script src="vendor/html2canvas.min.js"></script>
-  <script src="app.js"></script>
+  <script src="vendor/member-banner.js?v=preview-20261230"></script>
+  <script src="app.js?v=preview-20261230"></script>
 </body>
 </html>
