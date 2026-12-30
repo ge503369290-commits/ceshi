@@ -1071,12 +1071,59 @@ async function boot() {
 
 let activeAuthCleanup = null;
 
+const LEAD_STEALTH_STORAGE_KEY = "lead-generator-stealth-mode-v1";
+let leadStealthBridgeBound = false;
+
+function isStoredLeadStealthEnabled() {
+  try {
+    return localStorage.getItem(LEAD_STEALTH_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function syncLeadStealthShell(enabled) {
+  const active = Boolean(enabled) && state.user && state.view === "leadGenerator" && !state.selected;
+  document.body.classList.toggle("lead-stealth-fullscreen", Boolean(active));
+}
+
+function ensureLeadStealthBridge() {
+  if (leadStealthBridgeBound) return;
+  leadStealthBridgeBound = true;
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin) return;
+    if (event.data && event.data.type === "lead-generator-stealth") {
+      syncLeadStealthShell(Boolean(event.data.enabled));
+    }
+  });
+  window.addEventListener("keydown", (event) => {
+    if (state.view !== "leadGenerator" || !state.user || state.selected) return;
+    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "h") {
+      event.preventDefault();
+      const frame = document.querySelector(".lead-generator-frame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage(
+          { type: "lead-generator-stealth-toggle" },
+          window.location.origin
+        );
+      } else {
+        const next = !document.body.classList.contains("lead-stealth-fullscreen");
+        try {
+          localStorage.setItem(LEAD_STEALTH_STORAGE_KEY, next ? "1" : "0");
+        } catch {}
+        syncLeadStealthShell(next);
+      }
+    }
+  });
+}
+
 function cleanupAuthExperience() {
   if (typeof activeAuthCleanup === "function") {
     activeAuthCleanup();
     activeAuthCleanup = null;
   }
   document.body.classList.remove("mercury-auth-active");
+  document.body.classList.remove("lead-stealth-fullscreen");
 }
 
 function bindMercuryParallax(photo) {
@@ -1567,6 +1614,7 @@ function bindShell() {
 
 function renderMainView() {
   const target = document.querySelector("#mainView");
+  if (state.selected || state.view !== "leadGenerator") syncLeadStealthShell(false);
   if (state.selected) {
     renderDetail(target);
     return;
@@ -1583,11 +1631,13 @@ function renderMainView() {
 }
 
 function renderLeadGenerator(target) {
+  ensureLeadStealthBridge();
+  syncLeadStealthShell(isStoredLeadStealthEnabled());
   target.innerHTML = `
     <section class="lead-generator-page" aria-label="线索数据生成工具">
       <iframe
         class="lead-generator-frame"
-        src="/lead-generator/index.html?v=preview-20261230"
+        src="/lead-generator/index.html?v=preview-20261230-stealth"
         title="电话线索数据生成软件"
       ></iframe>
     </section>

@@ -235,6 +235,14 @@
     try {
       localStorage.setItem(STEALTH_KEY, enabled ? '1' : '0');
     } catch {}
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          { type: 'lead-generator-stealth', enabled: Boolean(enabled) },
+          window.location.origin
+        );
+      }
+    } catch {}
     [els.stealthButton, els.memberStealthButton].forEach((btn) => {
       if (btn) btn.setAttribute('aria-pressed', String(enabled));
     });
@@ -1513,6 +1521,12 @@
   document.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'h') {
       event.preventDefault();
+      toggleStealthMode();
+    }
+  });
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
+    if (event.data && event.data.type === 'lead-generator-stealth-toggle') {
       toggleStealthMode();
     }
   });

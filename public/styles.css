@@ -3257,3 +3257,49 @@ body.mercury-auth-active {
     transform: none !important;
   }
 }
+
+/* =========================================================
+   线索数据生成 - 隐藏模式无痕全屏联动
+   隐藏顶部 utility-bar / topbar / tabs，将基木鱼开店顶满整个视口
+========================================================= */
+body.lead-stealth-fullscreen {
+  overflow: hidden;
+  background: #f4f6f9;
+}
+
+body.lead-stealth-fullscreen .utility-bar,
+body.lead-stealth-fullscreen .topbar,
+body.lead-stealth-fullscreen .tabs,
+body.lead-stealth-fullscreen .sidebar {
+  display: none !important;
+}
+
+body.lead-stealth-fullscreen .shell,
+body.lead-stealth-fullscreen .layout,
+body.lead-stealth-fullscreen .content {
+  min-height: 100vh !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+  border: 0 !important;
+  background: #f4f6f9 !important;
+}
+
+body.lead-stealth-fullscreen #mainView,
+body.lead-stealth-fullscreen .lead-generator-page {
+  width: 100vw !important;
+  height: 100vh !important;
+  min-height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #f4f6f9 !important;
+}
+
+body.lead-stealth-fullscreen .lead-generator-frame {
+  display: block;
+  width: 100vw !important;
+  height: 100vh !important;
+  min-height: 100vh !important;
+  border: 0 !important;
+}
